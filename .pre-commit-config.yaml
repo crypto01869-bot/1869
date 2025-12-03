@@ -1,10 +1,41 @@
 repos:
+  # --- Basic hooks ---
   - repo: https://github.com/pre-commit/pre-commit-hooks
-    rev: v4.5.0
+    rev: v4.6.0
     hooks:
       - id: trailing-whitespace
       - id: end-of-file-fixer
+      - id: check-yaml
 
-# touch .pre-commit-config.yaml
-# # paste the above content
-# pre-commit install
+  # Formatters
+  - repo: https://github.com/psf/black
+    rev: 24.8.0
+    hooks:
+      - id: black
+
+  - repo: https://github.com/pre-commit/mirrors-isort
+    rev: v5.13.2
+    hooks:
+      - id: isort
+
+  # --- Custom hooks ---
+  - repo: local
+    hooks:
+      - id: ai-commit-msg
+        name: AI Commit Message Generator (Ollama)
+        entry: hooks/ai-commit-msg.sh
+        language: system
+        stages: [commit-msg]
+
+      - id: commit-msg-validator
+        name: Conventional Commit Validator
+        entry: hooks/commit-msg-validate.sh
+        language: system
+        stages: [commit-msg]
+
+      - id: smoke-tests
+        name: Smoke Test Runner
+        entry: hooks/smoke-test.sh
+        language: system
+        stages: [pre-commit]
+        always_run: true
